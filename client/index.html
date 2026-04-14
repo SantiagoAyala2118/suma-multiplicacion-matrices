@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Calculadora de Matrices</title>
+  </head>
+  <body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+    <header class="bg-white shadow-sm border-b border-slate-200 p-4 mb-8">
+      <div class="max-w-5xl mx-auto flex justify-between items-center">
+        <h1 class="text-xl font-bold text-blue-600">MatrixLab</h1>
+        <span class="text-sm text-slate-500">IPF - Formosa</span>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-4 lg:p-0">
+      <section class="mb-8 text-center">
+        <h2 class="text-3xl font-extrabold mb-2 text-slate-900">
+          Cálculo de Matrices
+        </h2>
+        <p class="text-slate-600">
+          Ingresa las dimensiones y los valores para operar.
+        </p>
+      </section>
+
+      <section
+        class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8"
+      >
+        <div class="flex justify-center">
+          <select
+            id="modo-calculo"
+            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold transition shadow-md"
+          >
+            <option value="local">Local</option>
+            <option value="node">Node</option>
+            <option value="python">Python</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+          <div>
+            <h3 class="font-semibold mb-4 border-b pb-2">Matriz A</h3>
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label
+                  class="block text-xs uppercase font-bold text-slate-500 mb-1"
+                  >Filas</label
+                >
+                <input
+                  type="number"
+                  id="rows-a"
+                  value="2"
+                  min="1"
+                  class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+              <div class="flex-1">
+                <label
+                  class="block text-xs uppercase font-bold text-slate-500 mb-1"
+                  >Columnas</label
+                >
+                <input
+                  type="number"
+                  id="cols-a"
+                  value="2"
+                  min="1"
+                  class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-semibold mb-4 border-b pb-2">Matriz B</h3>
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label
+                  class="block text-xs uppercase font-bold text-slate-500 mb-1"
+                  >Filas</label
+                >
+                <input
+                  type="number"
+                  id="rows-b"
+                  value="2"
+                  min="1"
+                  class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+              <div class="flex-1">
+                <label
+                  class="block text-xs uppercase font-bold text-slate-500 mb-1"
+                  >Columnas</label
+                >
+                <input
+                  type="number"
+                  id="cols-b"
+                  value="2"
+                  min="1"
+                  class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <select
+              id="operation"
+              class="p-2 bg-slate-100 border border-slate-300 rounded-lg font-medium outline-none"
+            >
+              <option value="sum">Sumar</option>
+              <option value="mult">Multiplicar</option>
+            </select>
+            <button
+              onclick="generateGrids()"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition shadow-md"
+            >
+              Generar Grillas
+            </button>
+          </div>
+          <button
+            id="calc-btn"
+            onclick="performCalculation()"
+            class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-2 rounded-lg font-semibold transition shadow-md"
+          >
+            Calcular Resultado
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="matrices-container"
+        class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8"
+      ></section>
+
+      <section
+        id="result-section"
+        class="hidden animate-in fade-in duration-500"
+      >
+        <div
+          class="bg-slate-900 text-white p-6 rounded-xl shadow-xl border border-slate-800"
+        >
+          <h3
+            class="text-center font-mono text-emerald-400 mb-4 uppercase tracking-widest text-sm italic"
+          >
+            Resultado Obtenido
+          </h3>
+          <div
+            id="result-grid"
+            class="flex justify-center overflow-x-auto p-4 font-mono text-xl"
+          ></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      function createGrid(containerId, rows, cols, title) {
+        const container = document.getElementById(containerId);
+        let html = `<div class="bg-white p-4 rounded-lg border border-slate-200">
+                      <h4 class="text-center text-sm font-bold text-slate-400 mb-3 uppercase tracking-tighter">${title}</h4>
+                      <div class="grid gap-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr))">`;
+
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            html += `<input type="number" data-row="${i}" data-col="${j}" class="matrix-input-${title} w-full p-2 border border-slate-200 rounded text-center focus:bg-blue-50 outline-none transition" value="0">`;
+          }
+        }
+        html += `</div></div>`;
+        return html;
+      }
+
+      function generateGrids() {
+        const rowsA = parseInt(document.getElementById("rows-a").value);
+        const colsA = parseInt(document.getElementById("cols-a").value);
+        const rowsB = parseInt(document.getElementById("rows-b").value);
+        const colsB = parseInt(document.getElementById("cols-b").value);
+        const op = document.getElementById("operation").value;
+
+        // Validaciones básicas de álgebra
+        if (op === "sum" && (rowsA !== rowsB || colsA !== colsB)) {
+          alert("Para sumar, las dimensiones deben ser iguales.");
+          return;
+        }
+        if (op === "mult" && colsA !== rowsB) {
+          alert("Para multiplicar, Col A debe ser igual a Filas B.");
+          return;
+        }
+
+        const container = document.getElementById("matrices-container");
+        container.innerHTML =
+          createGrid("matrices-container", rowsA, colsA, "A") +
+          createGrid("matrices-container", rowsB, colsB, "B");
+
+        document.getElementById("calc-btn").classList.remove("hidden");
+        document.getElementById("result-section").classList.add("hidden");
+      }
+
+      function getMatrixValues(className, rows, cols) {
+        const inputs = document.querySelectorAll(`.${className}`);
+        let matrix = Array.from({ length: rows }, () => Array(cols).fill(0));
+        inputs.forEach((input) => {
+          const r = input.dataset.row;
+          const c = input.dataset.col;
+          matrix[r][c] = parseFloat(input.value) || 0;
+        });
+        return matrix;
+      }
+
+      function calcularLocalmente() {
+        const rowsA = parseInt(document.getElementById("rows-a").value);
+        const colsA = parseInt(document.getElementById("cols-a").value);
+        const rowsB = parseInt(document.getElementById("rows-b").value);
+        const colsB = parseInt(document.getElementById("cols-b").value);
+        const op = document.getElementById("operation").value;
+
+        const A = getMatrixValues("matrix-input-A", rowsA, colsA);
+        const B = getMatrixValues("matrix-input-B", rowsB, colsB);
+        let res = [];
+
+        if (op === "sum") {
+          res = A.map((row, i) => row.map((val, j) => val + B[i][j]));
+        } else {
+          // Multiplicación
+          res = Array.from({ length: rowsA }, () => Array(colsB).fill(0));
+          for (let i = 0; i < rowsA; i++) {
+            for (let j = 0; j < colsB; j++) {
+              for (let k = 0; k < colsA; k++) {
+                res[i][j] += A[i][k] * B[k][j];
+              }
+            }
+          }
+        }
+        return res;
+      }
+
+      function displayResult(matrix) {
+        const resSection = document.getElementById("result-section");
+        const resGrid = document.getElementById("result-grid");
+        resSection.classList.remove("hidden");
+
+        let html = `<div class="inline-grid gap-4" style="grid-template-columns: repeat(${matrix[0].length}, minmax(0, 1fr))">`;
+        matrix.flat().forEach((val) => {
+          html += `<div class="p-3 border-x border-emerald-500/30 text-center min-w-[60px]">${val}</div>`;
+        });
+        html += `</div>`;
+        resGrid.innerHTML = html;
+      }
+
+      async function performCalculation() {
+        // 1. Obtener los datos de las matrices del DOM (lo que ya hacíamos)
+        const rowsA = parseInt(document.getElementById("rows-a").value);
+        const colsA = parseInt(document.getElementById("cols-a").value);
+        const rowsB = parseInt(document.getElementById("rows-b").value);
+        const colsB = parseInt(document.getElementById("cols-b").value);
+
+        const matrixA = getMatrixValues("matrix-input-A", rowsA, colsA);
+        const matrixB = getMatrixValues("matrix-input-B", rowsB, colsB);
+        const operation = document.getElementById("operation").value;
+
+        // 2. Ver qué modo eligió el usuario en el select
+        const modo = document.getElementById("modo-calculo").value; // 'local', 'node', 'python'
+
+        if (modo === "local") {
+          const resultado = calcularLocalmente();
+          displayResult(resultado);
+        } else {
+          const puerto = modo === "node" ? 3000 : 5000;
+
+          try {
+            const response = await fetch(
+              `http://localhost:${puerto}/api/calculate`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ matrixA, matrixB, operation }),
+              },
+            );
+            if (response.ok === true) {
+              const data = await response.json();
+              matrizResultante = data.data;
+              displayResult(matrizResultante);
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Hubo un error durante la peticion");
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
