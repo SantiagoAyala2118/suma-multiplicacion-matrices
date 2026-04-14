@@ -79,10 +79,3 @@ python app.py
 
 4. El servidor quedará disponible en `http://localhost:5000`.
 
-## 💡 Valor del proyecto
-
-Este sistema muestra una solución completa para aprender álgebra lineal básica con una experiencia práctica. Permite comparar fácilmente el cálculo directo en el navegador con el envío de datos a diferentes servidores, lo que hace al proyecto muy útil para entender cómo se comunican frontend y backend.
-
-## 📌 Notas finales
-
-El proyecto está pensado para ser simple, claro y didáctico. Cada módulo cumple una función concreta y permite demostrar de forma visual cómo operan las matrices en distintas tecnologías.
